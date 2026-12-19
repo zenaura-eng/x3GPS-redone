@@ -29,11 +29,13 @@ refused, not patched).
   the same pin's route again it gets the same answer; a new pin, or none, removes the blip.
 - **Natives.** Called at their handlers' addresses (`n_...` in `x3gps.cpp`), each under a guard: a
   fault is logged, gives back the natives' lock and turns x3GPS off until the game restarts.
-- **The tick.** With no script extender to give one, the tick rides on four natives the game's
+- **The tick.** With no script extender to give one, the tick rides on three natives the game's
   scripts call all the time (`kTickNatives`): their handlers are detoured, and a call that comes
   from the title's own code runs the tick first, at most 60 times a second. `x3gps.log` names the
-  native the ticks come from. In the game the ticks came
-  from `PLAYER::PLAYER_PED_ID` and `MISC::GET_GAME_TIMER`.
+  native the ticks come from. PLAYER_PED_ID is
+  deliberately not one of them: PandaMart (`phonemod-v6.6.dll`) detours it too, and two detours on
+  it ended in a stack overflow (`0xc00000fd`) or blocked PandaMart's. x3GPS only calls it, for the
+  minimap zoom.
 - **Minimap zoom.** The minimap manager (global pointer at RVA `0x74FC260`) points at the radar
   config in use at `+0x498`: a row of floats behind a name hash, the first of which is the zoom,
   larger being closer. Seen in the game on 2026-12-09: it is 7.25 on foot and in a car alike, and

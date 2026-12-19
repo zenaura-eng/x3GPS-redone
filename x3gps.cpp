@@ -722,7 +722,8 @@ void minimap()
 // --- the tick ---
 //
 // There is no script extender to give one, so the tick rides on natives the game's own scripts call
-// all the time: their handlers are detoured, and a call that comes from the title's code (the script
+// all the time: their handlers are detoured (never PLAYER_PED_ID, which other mods such as PandaMart
+// detour too; two detours on it recursed to a stack overflow), and a call that comes from the title's code (the script
 // VM, so a script is current) runs the tick first, at most 60 times a second and on one thread at a
 // time. Calls from other mods come from outside the title and pass straight through.
 struct TickNative {
@@ -732,7 +733,6 @@ struct TickNative {
     std::uint64_t hash;
 };
 constexpr TickNative kTickNatives[] = {
-    {"PLAYER::PLAYER_PED_ID", 0x04504480, 7, 0xe38b89e43fe70f62ULL},
     {"MISC::GET_GAME_TIMER", 0x03E85810, 5, 0xfd28db757896511cULL},
     {"MISC::GET_FRAME_TIME", 0x03E85740, 5, 0xfd28db757896511cULL},
     {"MOBILE::_CAN_PED_ENTER_MOBILE_PHONE_STATE", 0x04C12590, 6, 0x8f00ff00e3b4d353ULL},
@@ -770,7 +770,7 @@ template <int N> void tick_hook(Frame* frame)
     tick_from(_ReturnAddress(), N);
     g_tick_original[N](frame);
 }
-constexpr Handler kTickHooks[std::size(kTickNatives)] = {&tick_hook<0>, &tick_hook<1>, &tick_hook<2>, &tick_hook<3>};
+constexpr Handler kTickHooks[std::size(kTickNatives)] = {&tick_hook<0>, &tick_hook<1>, &tick_hook<2>};
 
 HMODULE g_self = nullptr;
 std::wstring beside(const wchar_t* file)
