@@ -7,7 +7,8 @@
 </p>
 
 x3GPS makes the map's GPS take a sensible way to your waypoint, and lets you set the minimap's
-zoom. It is one DLL with its own in-game menu: no script extender, nothing else to install.
+zoom. It is one [VISE](https://github.com/letilav0/VISE) plugin (`.asi`) with its own in-game menu. VISE is the
+only other thing to install.
 
 <p align="center"><img src="docs/x3gps-menu.png" alt="The x3GPS menu" width="460"></p>
 
@@ -43,14 +44,12 @@ pulls back further still as you pick up speed.
 ## Install
 
 1. Download the zip from [Releases](https://github.com/Alexr03/x3GPS/releases/latest) and unzip it.
-2. Drag `x3GPS.dll` into larp's mods folder, `%LOCALAPPDATA%\larp\mods` (make the
-   folder if it is not there).
+2. Drag `x3GPS.asi` into VISE's `plugins` folder, next to the other `.asi` files. Updates to
+   America's Launcher mods do not touch it there.
 3. Start the game and press **Home**.
 
-AmericasLauncher can do this for you: Mods, Browse Portwatch mods, x3GPS, Review install.
-
-To update, drag the new `x3GPS.dll` over the old one; your settings in `x3gps.ini` stay. To remove
-x3GPS, delete `x3GPS.dll`, and `x3gps.ini` and `x3gps.log` beside it.
+To update, drag the new `x3GPS.asi` over the old one; your settings in `x3gps.ini` stay. To remove
+x3GPS, delete `x3GPS.asi`, and `x3gps.ini` and `x3gps.log` beside it.
 
 x3GPS is for game build 1.0.2.1. On any other build it does nothing and says so in `x3gps.log`.
 
@@ -81,7 +80,7 @@ are on a highway and there is no other way, the route uses the highway after all
 
 ## Settings file
 
-The menu saves to `x3gps.ini`, beside the DLL (it makes the file when you first change a setting;
+The menu saves to `x3gps.ini`, beside the `.asi` (it makes the file when you first change a setting;
 [the one in the repository](x3gps.ini) has every setting with a note). You can edit it by hand too; a change takes effect
 within half a second.
 
@@ -106,7 +105,7 @@ within half a second.
 - **Made for your own waypoint.** Routes that missions set have not been tried with it.
 - **The menu is a panel laid over the game's window.** A recording of the game alone does not show
   it.
-- **Something wrong?** `x3gps.log`, beside the DLL, says what x3GPS did for each waypoint, for
+- **Something wrong?** `x3gps.log`, beside the `.asi`, says what x3GPS did for each waypoint, for
   example `route 1304 m instead of 2638 m, aimed 14 m from the pin`.
 
 ## Build it yourself
@@ -118,13 +117,13 @@ cmake -S . -B build -A x64
 cmake --build build --config Release
 ```
 
-The DLL is `build\Release\x3GPS.dll`. [docs/gps-notes.md](docs/gps-notes.md) explains how x3GPS
+The plugin is `build\Release\x3GPS.asi`. [docs/gps-notes.md](docs/gps-notes.md) explains how x3GPS
 works and what is known of the game's GPS.
 
 ## Releases
 
 Set the version in `CMakeLists.txt`, then push a branch named `release/<version>`. The workflow
-builds the DLL and publishes `x3GPS-v<version>.zip` as release `v<version>`.
+builds the plugin and publishes `x3GPS-v<version>.zip` as release `v<version>`.
 
 ## Licence
 
