@@ -22,13 +22,17 @@ struct MenuExt {
     vise_status_t (VISE_CALL* register_toggle)(const char* page, const char* label, const char* description, int32_t initial,
                                                void (VISE_CALL* fn)(void*, int32_t), void* user, uint64_t* out);
     void* unregister_item;
-    void* set_toggle_state;
+    vise_status_t (VISE_CALL* set_toggle_state)(uint64_t handle, int32_t on);
     void* is_menu_open;
     vise_status_t (VISE_CALL* register_int)(const char* page, const char* label, const char* description, int32_t initial,
                                             int32_t min, int32_t max, int32_t step, void (VISE_CALL* fn)(void*, int32_t), void* user, uint64_t* out);
     void* register_float;
     vise_status_t (VISE_CALL* register_list)(const char* page, const char* label, const char* description, const char* const* options,
                                              uint32_t count, int32_t initial, void (VISE_CALL* fn)(void*, int32_t), void* user, uint64_t* out);
+    void* register_header;
+    void* set_int;
+    void* set_float;
+    vise_status_t (VISE_CALL* set_list_index)(uint64_t handle, int32_t index);
 };
 
 constexpr const char* kPage = "x3gps";
@@ -49,15 +53,62 @@ void put(const Row& row, int value)
     WritePrivateProfileStringW(L"x3gps", row.key, text, x3gps_ini());
 }
 
-void VISE_CALL on_toggle(void* row, int32_t on) { put(*static_cast<const Row*>(row), on ? 1 : 0); }
+// A preset is the three switches at once, in kSwitches' order; the list's last choice, Custom, is
+// what is shown when the switches match none.
+const Row* const kSwitches[] = {&kIgnoreOneWay, &kBestSide, &kShortest};
+struct Preset {
+    const char* name;
+    int values[3];
+};
+constexpr Preset kPresets[] = {
+    {"Default", {0, 0, 0}}, // the game's own routes
+    {"Smart", {1, 1, 0}},
+    {"Shortest", {1, 1, 1}},
+    {"Legal", {0, 1, 0}},
+};
+constexpr int kCustom = static_cast<int>(std::size(kPresets));
+
+const MenuExt* g_ext = nullptr;
+uint64_t g_preset_row = 0, g_switch_rows[3] = {};
+bool g_syncing = false; // the menu may call back for a change made here
+
+int current_preset()
+{
+    for (int i = 0; i < kCustom; ++i)
+        if (get(*kSwitches[0]) == kPresets[i].values[0] && get(*kSwitches[1]) == kPresets[i].values[1] && get(*kSwitches[2]) == kPresets[i].values[2])
+            return i;
+    return kCustom;
+}
+
+void VISE_CALL on_toggle(void* row, int32_t on)
+{
+    put(*static_cast<const Row*>(row), on ? 1 : 0);
+    if (!g_syncing && g_ext && g_preset_row) {
+        g_syncing = true;
+        g_ext->set_list_index(g_preset_row, current_preset());
+        g_syncing = false;
+    }
+}
 void VISE_CALL on_value(void* row, int32_t value) { put(*static_cast<const Row*>(row), value); }
+
+void VISE_CALL on_preset(void*, int32_t index)
+{
+    if (g_syncing || index < 0 || index >= kCustom || !g_ext)
+        return;
+    g_syncing = true;
+    for (int i = 0; i < 3; ++i) {
+        put(*kSwitches[i], kPresets[index].values[i]);
+        g_ext->set_toggle_state(g_switch_rows[i], kPresets[index].values[i]);
+    }
+    g_syncing = false;
+}
 
 const MenuExt* find_menu()
 {
     HMODULE menu = GetModuleHandleW(L"vise-menu.asi");
     auto* get_ext = menu ? reinterpret_cast<const MenuExt* (VISE_CALL*)()>(GetProcAddress(menu, "vise_menu_get_ext_v1")) : nullptr;
     const MenuExt* ext = get_ext ? get_ext() : nullptr;
-    if (!ext || ext->abi_major != 1 || ext->size < offsetof(MenuExt, register_list) + sizeof(void*))
+    if (!ext || ext->abi_major != 1 || ext->size < offsetof(MenuExt, set_list_index) + sizeof(void*))
         return nullptr;
     return ext;
 }
@@ -68,9 +119,13 @@ bool attach(const MenuExt* ext)
     uint64_t handle = 0;
     if (ext->register_submenu(kPage, "x3GPS", "Better GPS routes and minimap zoom. Saved in x3gps.ini.", &handle) != VISE_OK)
         return false;
-    ext->register_toggle(kPage, "Allow wrong-way roads", "The route may go against one-way streets.", get(kIgnoreOneWay), &on_toggle, const_cast<Row*>(&kIgnoreOneWay), &handle);
-    ext->register_toggle(kPage, "Route to the better side of the pin", "Try points around the pin and take a much shorter route.", get(kBestSide), &on_toggle, const_cast<Row*>(&kBestSide), &handle);
-    ext->register_toggle(kPage, "Shortest distance, not quickest", "Plan by metres instead of time.", get(kShortest), &on_toggle, const_cast<Row*>(&kShortest), &handle);
+    g_ext = ext;
+    static const char* const kPresetChoices[] = {kPresets[0].name, kPresets[1].name, kPresets[2].name, kPresets[3].name, "Custom"};
+    ext->register_list(kPage, "Preset", "The three route switches below at once. Custom: your own mix.", kPresetChoices, kCustom + 1, current_preset(), &on_preset, nullptr, &g_preset_row);
+    const char* const labels[] = {"Allow wrong-way roads", "Route to the better side of the pin", "Shortest distance, not quickest"};
+    const char* const notes[] = {"The route may go against one-way streets.", "Try points around the pin and take a much shorter route.", "Plan by metres instead of time."};
+    for (int i = 0; i < 3; ++i)
+        ext->register_toggle(kPage, labels[i], notes[i], get(*kSwitches[i]), &on_toggle, const_cast<Row*>(kSwitches[i]), &g_switch_rows[i]);
     const int highways = get(kHighways);
     ext->register_list(kPage, "Avoid highways", "Keep routes off highways.", kHighwayChoices, 3, highways < 0 || highways > 2 ? 1 : highways, &on_value, const_cast<Row*>(&kHighways), &handle);
     ext->register_int(kPage, "Minimap zoom on foot", "Percent of the game's own: 200 is twice as close.", get(kZoomFoot), 30, 300, 10, &on_value, const_cast<Row*>(&kZoomFoot), &handle);
