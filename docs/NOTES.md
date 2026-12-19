@@ -12,5 +12,5 @@
 - Compile-checked only with clang for Windows (x3gps.cpp); not yet run in the game.
 - The Home-key panel is gone. Settings are a page in vise-menu (`menu.cpp`, via vise-menu's extension
   table, copied in part from VISE's `sdk/examples/custom_menu_plugin.cpp`). Rows write `x3gps.ini`;
-  the plugin re-reads it twice a second. The old presets row was dropped. If `vise-menu.asi` is
+  the plugin re-reads it twice a second. The preset row is back (it sets the three switches and shows Custom when they match none). If `vise-menu.asi` is
   absent the plugin still routes; edit `x3gps.ini` by hand.

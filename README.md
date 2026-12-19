@@ -54,7 +54,17 @@ x3GPS is for game build 1.0.2.1. On any other build it does nothing and says so 
 ## The menu
 
 Open VISE's menu, then Extensions & Custom Menus, x3GPS. It needs `vise-menu.asi` (it comes with
-VISE). The page has the three routing switches, Avoid highways, and the two minimap zooms.
+VISE). The page has a preset row, the three routing switches, Avoid highways, and the two minimap
+zooms.
+
+The preset row sets the three switches at once (it shows Custom when they match none):
+
+| Preset | Wrong-way roads | Better side | Plans by |
+| --- | --- | --- | --- |
+| **Default** | off | off | time: the game's own routing, untouched |
+| **Smart** | on | on | time |
+| **Shortest** | on | on | distance |
+| **Legal** | off | on | time |
 
 **Avoid highways** is a row of its own: Off, Bicycles and scooters, or Always. When the pin or you
 are on a highway and there is no other way, the route uses the highway after all.
