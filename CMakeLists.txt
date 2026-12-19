@@ -12,7 +12,6 @@ target_compile_features(x3gps PRIVATE cxx_std_20)
 target_include_directories(x3gps PRIVATE "${vise_SOURCE_DIR}/sdk/include")
 target_compile_options(x3gps PRIVATE /W4 /permissive- /utf-8)
 target_compile_definitions(x3gps PRIVATE _CRT_SECURE_NO_WARNINGS UNICODE _UNICODE X3GPS_VERSION="${PROJECT_VERSION}")
-target_link_libraries(x3gps PRIVATE user32 gdi32)
 # Static runtime: the .asi goes into VISE's plugins folder on its own.
 set_target_properties(x3gps PROPERTIES PREFIX "" OUTPUT_NAME "x3GPS" SUFFIX ".asi"
     MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")

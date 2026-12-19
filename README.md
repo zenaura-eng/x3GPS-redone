@@ -7,10 +7,8 @@
 </p>
 
 x3GPS makes the map's GPS take a sensible way to your waypoint, and lets you set the minimap's
-zoom. It is one [VISE](https://github.com/letilav0/VISE) plugin (`.asi`) with its own in-game menu. VISE is the
+zoom. It is one [VISE](https://github.com/letilav0/VISE) plugin (`.asi`) with a settings page in VISE's menu. VISE is the
 only other thing to install.
-
-<p align="center"><img src="docs/x3gps-menu.png" alt="The x3GPS menu" width="460"></p>
 
 ## What it does
 
@@ -46,7 +44,7 @@ pulls back further still as you pick up speed.
 1. Download the zip from [Releases](https://github.com/Alexr03/x3GPS/releases/latest) and unzip it.
 2. Drag `x3GPS.asi` into VISE's `plugins` folder, next to the other `.asi` files. Updates to
    America's Launcher mods do not touch it there.
-3. Start the game and press **Home**.
+3. Start the game and open VISE's menu.
 
 To update, drag the new `x3GPS.asi` over the old one; your settings in `x3gps.ini` stay. To remove
 x3GPS, delete `x3GPS.asi`, and `x3gps.ini` and `x3gps.log` beside it.
@@ -55,25 +53,8 @@ x3GPS is for game build 1.0.2.1. On any other build it does nothing and says so 
 
 ## The menu
 
-| Key | Does |
-| --- | --- |
-| Home | Opens and closes the menu |
-| Up, Down | Move between rows |
-| Left, Right, Enter | Change the row |
-| Backspace, Escape | Close |
-
-While the menu is open, these keys do not reach the game.
-
-The first row steps through four presets of the routing switches:
-
-| Preset | Wrong-way roads | Better side | Plans by |
-| --- | --- | --- | --- |
-| **Default** | off | off | time: the game's own routing, untouched |
-| **Smart** | on | on | time |
-| **Shortest** | on | on | distance |
-| **Legal** | off | on | time |
-
-A fresh install starts on Smart.
+Open VISE's menu, then Extensions & Custom Menus, x3GPS. It needs `vise-menu.asi` (it comes with
+VISE). The page has the three routing switches, Avoid highways, and the two minimap zooms.
 
 **Avoid highways** is a row of its own: Off, Bicycles and scooters, or Always. When the pin or you
 are on a highway and there is no other way, the route uses the highway after all.
@@ -86,7 +67,6 @@ within half a second.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `open_key` | 36 | The key that opens the menu, a [Windows virtual-key number](https://learn.microsoft.com/windows/win32/inputdev/virtual-key-codes). 36 is Home. |
 | `ignore_one_way` | 1 | 1 allows routes against one-way streets. |
 | `best_side` | 1 | 1 routes to the better side of the pin. |
 | `shortest_distance` | 0 | 1 plans by distance, 0 by time. |
@@ -103,8 +83,6 @@ within half a second.
   scooter is a motorbike with a top speed under 30 m/s. Neither has been tried in the game yet:
   `x3gps.log` says what each vehicle was taken for.
 - **Made for your own waypoint.** Routes that missions set have not been tried with it.
-- **The menu is a panel laid over the game's window.** A recording of the game alone does not show
-  it.
 - **Something wrong?** `x3gps.log`, beside the `.asi`, says what x3GPS did for each waypoint, for
   example `route 1304 m instead of 2638 m, aimed 14 m from the pin`.
 

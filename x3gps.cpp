@@ -1,5 +1,5 @@
 // x3GPS: makes the map's GPS take the shortest way to a waypoint. A VISE plugin (.asi) for the
-// plugins folder, build 1.0.2.1; menu.cpp is its own in-game menu.
+// plugins folder, build 1.0.2.1; menu.cpp puts its settings in vise-menu.
 //
 // The game routes to the road node nearest the pin, and a node a few metres away on the other
 // carriageway can be reached by a route half as long (README.md has the measurements). So when the
@@ -733,6 +733,7 @@ void VISE_CALL on_vise_tick(void*, double)
 {
     if (g_dead)
         return;
+    x3gps_menu_tick();
     test_pin();
     small_bike(); // before on_tick, which plans again when it changes the settings
     on_tick();
@@ -787,7 +788,6 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
     const char* version = X3GPS_VERSION;
     *info = {sizeof *info, VISE_ABI_MAJOR, VISE_ABI_MINOR, {name, std::strlen(name)}, {version, std::strlen(version)}, {"zenaura-eng", 11}};
     g_host = host;
-    x3gps_menu(g_self);
     log("x3GPS " X3GPS_VERSION ": improving waypoint routes");
     return VISE_OK;
 }
