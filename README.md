@@ -49,6 +49,9 @@ pulls back further still as you pick up speed.
 To update, drag the new `x3GPS.asi` over the old one; your settings in `x3gps.ini` stay. To remove
 x3GPS, delete `x3GPS.asi`, and `x3gps.ini` and `x3gps.log` beside it.
 
+Not using VISE? [v0.2.0](https://github.com/zenaura-eng/x3GPS-redone/releases/tag/v0.2.0) is the last version that
+runs as a DLL in larp's mods folder. Use only one of the two, never both.
+
 x3GPS is for game build 1.0.2.1. On any other build it does nothing and says so in `x3gps.log`.
 
 ## The menu
